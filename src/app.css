@@ -1,0 +1,686 @@
+@import "tailwindcss";
+
+/* Dark mode is driven by the .dark class on <html>, not OS preference */
+@custom-variant dark (&:where(.dark, .dark *));
+
+@source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
+@source '../../storage/framework/views/*.php';
+
+@theme {
+    --font-sans: 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+    --font-display: 'Syne', ui-sans-serif, system-ui, sans-serif;
+    --screen-xs: 360px;
+}
+
+/* ============ THEME DESIGN TOKENS ============ */
+/* Light theme (default) */
+:root {
+    --accent-h: 200;
+    --accent-s: 95%;
+    --accent-l: 39%;
+
+    --bg: #f8fafc;
+    --bg-alt: #f1f5f9;
+    --card: #ffffff;
+    --card-border: rgba(0, 0, 0, 0.08);
+    --glass: rgba(255, 255, 255, 0.6);
+
+    --heading: #0f172a;
+    --body: #475569;
+    --muted: #64748b;
+
+    --accent: #0284c7;
+
+    --ring-accent: rgba(2, 132, 199, 0.5);
+}
+
+body {
+    min-height: 100vh;
+    background-color: var(--bg);
+    color: var(--body);
+    transition: background-color 0.3s ease, color 0.3s ease;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+}
+
+/* Cross-fade every color-bearing property during a theme switch only.
+   (Applied briefly by the toggle handler, then removed so normal
+   hover/reveal transitions are unaffected.) */
+html.theme-switching,
+html.theme-switching *,
+html.theme-switching *::before,
+html.theme-switching *::after {
+    transition: background-color 0.3s ease, color 0.3s ease,
+                border-color 0.3s ease, box-shadow 0.3s ease !important;
+}
+
+/* Keep native controls (scrollbars, form widgets) in sync with the active theme */
+html {
+    color-scheme: light;
+}
+
+html.dark {
+    color-scheme: dark;
+}
+
+/* Dark theme (default) */
+.dark {
+    --accent-h: 200;
+    --accent-s: 90%;
+    --accent-l: 70%;
+
+    --bg: #0f172a;
+    --bg-alt: #111c33;
+    --card: #1e293b;
+    --card-border: rgba(255, 255, 255, 0.1);
+    --glass: rgba(30, 41, 59, 0.6);
+
+    --heading: #f8fafc;
+    --body: #cbd5e1;
+    --muted: #94a3b8;
+
+    --accent: #38bdf8;
+
+    --ring-accent: rgba(56, 189, 248, 0.5);
+}
+
+/* Constellation canvas — fixed full-screen particle background.
+   Sits behind all page content via a negative z-index so that `main` and
+   `footer` do not need their own stacking context. */
+#constellation-canvas {
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    pointer-events: none;
+    display: block;
+}
+
+/* Keep page content above the background canvas without creating a stacking
+   context. A z-index here would trap fixed overlays (project/certificate
+   modals, toasts) inside `main`, letting the sticky navbar paint over them. */
+main, footer {
+    position: relative;
+}
+
+::selection {
+    background-color: var(--accent);
+    color: #ffffff;
+}
+
+[x-cloak] {
+    display: none !important;
+}
+
+/* Smooth scroll navigation */
+html {
+    scroll-behavior: smooth;
+}
+
+/* Glassmorphism card utility */
+.glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: blur(16px);
+    border: 1px solid var(--card-border);
+    box-shadow: 0 8px 30px rgba(15, 23, 42, 0.08);
+    transition: box-shadow 0.3s ease, border-color 0.3s ease, transform 0.3s ease,
+                background-color 0.3s ease;
+}
+
+/* Hover effects gated behind @media (hover: hover) to prevent sticky touch states */
+@media (hover: hover) and (pointer: fine) {
+    .glass:hover {
+        border-color: var(--ring-accent);
+        box-shadow: 0 22px 50px rgba(2, 132, 199, 0.16);
+        transform: translateY(-6px);
+    }
+}
+
+/* Glass navbar */
+.glass-nav {
+    background: rgba(248, 250, 252, 0.72);
+    -webkit-backdrop-filter: blur(20px);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+    transition: box-shadow 0.3s ease, background-color 0.3s ease;
+}
+
+.glass-nav.is-scrolled {
+    box-shadow: 0 12px 30px -12px rgba(15, 23, 42, 0.35);
+}
+
+.dark .glass-nav {
+    background: rgba(15, 23, 42, 0.72);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.dark .glass-nav.is-scrolled {
+    box-shadow: 0 12px 30px -12px rgba(0, 0, 0, 0.6);
+}
+
+/* Display font helper */
+.font-display {
+    font-family: var(--font-display);
+}
+
+/* Section eyebrow badge */
+.section-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.9rem;
+    border-radius: 9999px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent);
+    background: var(--glass);
+    border: 1px solid var(--card-border);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
+}
+
+/* Alternating section background for visual separation between blocks */
+.section-alt {
+    background-color: var(--bg-alt);
+}
+.section-alt .glass {
+    background: rgba(255, 255, 255, 0.72);
+}
+.dark .section-alt .glass {
+    background: rgba(30, 41, 59, 0.72);
+}
+
+/* Ambient radial glow orb (decorative, behind content) */
+.glow-orb {
+    position: absolute;
+    border-radius: 9999px;
+    filter: blur(90px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Subtle dotted grid texture (light/dark aware) */
+.bg-grid {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    pointer-events: none;
+    background-image:
+        radial-gradient(rgba(2, 132, 199, 0.08) 1px, transparent 1px),
+        radial-gradient(rgba(15, 23, 42, 0.05) 1px, transparent 1px);
+    background-size: 34px 34px;
+    background-position: 0 0, 17px 17px;
+}
+
+.dark .bg-grid {
+    background-image:
+        radial-gradient(rgba(56, 189, 248, 0.09) 1px, transparent 1px),
+        radial-gradient(rgba(255, 255, 255, 0.05) 1px, transparent 1px);
+    background-size: 34px 34px;
+    background-position: 0 0, 17px 17px;
+}
+
+/* Accent gradient text */
+.text-accent {
+    background-image: linear-gradient(to right, #0369a1, #0284c7);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.dark .text-accent {
+    background-image: linear-gradient(to right, #38bdf8, #7dd3fc);
+}
+
+/* Blurred accent background blobs */
+.bg-blob {
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(120px);
+    opacity: 0.15;
+    pointer-events: none;
+    background: var(--accent);
+    z-index: 0;
+}
+
+/* Hero background blob wrapper behind content */
+.hero-bg {
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    z-index: 0;
+    pointer-events: none;
+}
+
+.hero-bg-blob-1 { width: 700px; height: 700px; top: -250px; right: -200px; }
+.hero-bg-blob-2 { width: 500px; height: 500px; bottom: -200px; left: -150px; opacity: .08; }
+.hero-bg-blob-3 { width: 300px; height: 300px; top: 40%; left: 30%; opacity: .05; }
+
+/* Active nav link highlight + animated underline */
+.nav-link {
+    position: relative;
+}
+
+.nav-link::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    bottom: -6px;
+    height: 2px;
+    width: 0;
+    border-radius: 2px;
+    background: var(--accent);
+    transition: width 0.3s ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .nav-link:hover::after {
+        width: 100%;
+    }
+}
+
+.nav-link.active-link::after {
+    width: 100%;
+}
+
+.nav-link.active-link {
+    color: #0284c7;
+    font-weight: 600;
+}
+
+.dark .nav-link.active-link {
+    color: #38bdf8;
+}
+
+/* Reveal-on-scroll animation (matches reference) */
+.reveal {
+    opacity: 0;
+    transform: translateY(30px);
+    transition: opacity 0.8s cubic-bezier(0.2, 0.6, 0.2, 1), transform 0.8s cubic-bezier(0.2, 0.6, 0.2, 1);
+    transition-delay: var(--reveal-delay, 0s);
+    transition-duration: var(--reveal-duration, 0.8s);
+}
+
+.reveal[data-direction="left"] {
+    transform: translateX(-40px);
+}
+
+.reveal[data-direction="right"] {
+    transform: translateX(40px);
+}
+
+.reveal[data-direction="up"] {
+    transform: translateY(30px);
+}
+
+.reveal.is-visible {
+    opacity: 1;
+    transform: translate(0, 0);
+}
+
+/* Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+}
+
+/* ============ Certificate / PDF viewer modal ============ */
+.modal-panel {
+    background: #ffffff;
+    border: 1px solid rgba(0, 0, 0, 0.08);
+    box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
+    color: #0f172a;
+}
+
+.dark .modal-panel {
+    background: #1e293b;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 25px 60px rgba(0, 0, 0, 0.6);
+    color: #f8fafc;
+}
+
+/* Scrollable preview area inside the modal */
+.modal-body {
+    background: rgba(248, 250, 252, 0.55);
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+.dark .modal-body {
+    background: rgba(15, 23, 42, 0.45);
+}
+
+.modal-body::-webkit-scrollbar {
+    width: 8px;
+}
+
+.modal-body::-webkit-scrollbar-thumb {
+    background: rgba(148, 163, 184, 0.4);
+    border-radius: 9999px;
+}
+
+.modal-body::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+/* Zoom animation for the inline PDF preview */
+.modal-zoom {
+    transition: transform 0.3s ease;
+}
+.modal-zoom.is-zoomed {
+    transform: scale(1.35);
+    transform-origin: center;
+}
+
+/* ============================================================
+   RESPONSIVE, ACCESSIBILITY & ERGONOMICS ENHANCEMENTS
+   ============================================================ */
+
+/* --- Fluid Typography (mobile-first via clamp) --- */
+html {
+    font-size: clamp(15px, 1vw + 13px, 17px);
+}
+
+/* --- Skip-to-content link (a11y) --- */
+.skip-link {
+    position: absolute;
+    top: -100%;
+    left: 1rem;
+    z-index: 99999;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0 0 0.75rem 0.75rem;
+    background: var(--accent);
+    color: #ffffff;
+    font-weight: 700;
+    text-decoration: none;
+    transition: top 0.2s ease;
+}
+
+.skip-link:focus {
+    top: 0;
+    outline: 3px solid #ffffff;
+    outline-offset: 2px;
+}
+
+/* --- Focus-visible ring for keyboard accessibility --- */
+:focus-visible {
+    outline: 3px solid var(--accent);
+    outline-offset: 2px;
+    border-radius: 4px;
+}
+
+:focus:not(:focus-visible) {
+    outline: none;
+}
+
+/* --- Minimum 44x44px touch target enforcement on mobile --- */
+@media (max-width: 768px) {
+    /* Apply to interactive elements but NOT inside the sticky navbar
+       (navbar buttons already have explicit w-11 h-11 sizing) */
+    main button,
+    main a[href],
+    main [role="button"],
+    main input,
+    main select,
+    main textarea,
+    footer a[href] {
+        min-height: 44px;
+    }
+}
+
+/* --- Gated hover effects: only apply on devices with fine pointer (hover capable) --- */
+@media (hover: hover) and (pointer: fine) {
+    .glass:hover {
+        border-color: var(--ring-accent);
+        box-shadow: 0 22px 50px rgba(2, 132, 199, 0.16);
+        transform: translateY(-6px);
+    }
+
+    .nav-link:hover::after {
+        width: 100%;
+    }
+
+    /* Hero CTA hover states */
+    a.inline-flex:hover {
+        transform: translateY(-1px);
+    }
+
+    /* Social icon hover states */
+    .social-link:hover {
+        transform: translateY(-0.5px);
+    }
+
+    /* Project card hover */
+    article.glass:hover {
+        transform: translateY(-1.5px);
+    }
+
+    /* Skill tag hover */
+    span.rounded-full:hover {
+        transform: translateY(-0.5px);
+    }
+
+    /* Certificate card hover */
+    button.glass:hover {
+        transform: translateY(-1.5px);
+    }
+
+    /* Experience timeline icon hover */
+    .timeline-dot:hover {
+        transform: translateX(-50%) scale(1.2);
+    }
+}
+
+/* --- Touch-friendly hover fallback: remove translateY on touch devices to prevent sticky states --- */
+@media (hover: none) {
+    .glass:hover,
+    a.inline-flex:hover,
+    article.glass:hover,
+    button.glass:hover,
+    .social-link:hover,
+    span.rounded-full:hover {
+        transform: none;
+    }
+
+    /* Show underline on active nav links even without hover */
+    .nav-link.active-link::after {
+        width: 100%;
+    }
+}
+
+/* --- High contrast mode support --- */
+@media (forced-colors: active) {
+    .glass {
+        border: 2px solid CanvasText;
+    }
+
+    .glass-nav {
+        border-bottom: 2px solid CanvasText;
+    }
+
+    .skip-link {
+        background: Highlight;
+        color: HighlightText;
+    }
+
+    .section-badge {
+        border: 1px solid CanvasText;
+    }
+
+    button,
+    a {
+        forced-color-adjust: none;
+    }
+}
+
+/* --- Reduced motion: disable all animations and transitions --- */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+    }
+
+    .reveal {
+        opacity: 1;
+        transform: none;
+        transition: none;
+    }
+
+    .glass:hover {
+        transform: none;
+    }
+
+    a.inline-flex:hover,
+    article.glass:hover,
+    button.glass:hover {
+        transform: none;
+    }
+}
+
+/* --- Ensure zero CLS: reserve space for profile image --- */
+.profile-image-wrapper {
+    aspect-ratio: 1;
+    width: clamp(14rem, 40vw, 19rem);
+    container-type: inline-size;
+}
+
+/* Profile photo cards: two staggered polaroid-style prints, back one peeking out */
+.profile-cards {
+    isolation: isolate;
+}
+
+.profile-cards .profile-card {
+    position: absolute;
+    width: 72%;
+    aspect-ratio: 3 / 4;
+    border-radius: 0.75rem;
+    padding: 0.6rem;
+    border: 1px solid var(--card-border);
+    overflow: hidden;
+    background: var(--glass);
+    box-shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.45);
+    cursor: pointer;
+    transform-origin: 50% 50%;
+    transition: transform 0.45s ease, box-shadow 0.45s ease, filter 0.45s ease;
+}
+
+.profile-cards .profile-card img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 0.45rem;
+}
+
+/* Back card: pushed to the left and turned, so the front card leaves it exposed */
+.profile-cards .profile-card-left {
+    z-index: 1;
+    left: 0;
+    top: 50%;
+    transform: translateY(-48%) rotate(-5deg);
+}
+
+/* Front card: offset right, slightly higher, straight with a soft accent glow */
+.profile-cards .profile-card-right {
+    z-index: 2;
+    right: 0;
+    top: 50%;
+    transform: translateY(-54%) rotate(2.5deg);
+}
+
+/* When a card is in front it steps forward — straight, centered, on top */
+.profile-cards .profile-card.is-front {
+    z-index: 3;
+    transform: translateY(-50%) translateX(10px) scale(1.03);
+    box-shadow: 0 24px 50px -18px rgba(0, 0, 0, 0.55), 0 0 0 1px var(--ring-accent);
+}
+
+.profile-cards .profile-card:not(.is-front) {
+    filter: saturate(0.92) brightness(0.98);
+}
+
+@media (hover: hover) and (pointer: fine) {
+    .profile-cards .profile-card:hover {
+        filter: saturate(1) brightness(1);
+    }
+}
+
+.profile-cards .profile-card:focus-visible {
+    outline: none;
+    box-shadow: 0 0 0 3px var(--ring-accent), 0 24px 50px -18px rgba(0, 0, 0, 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .profile-cards .profile-card {
+        transition: none;
+    }
+}
+
+/* --- Responsive section padding with fluid spacing --- */
+section {
+    padding-block: clamp(3rem, 8vw, 7rem);
+}
+
+/* --- Ultra-wide screen constraints --- */
+@media (min-width: 1536px) {
+    .max-w-7xl {
+        max-width: 80rem;
+    }
+}
+
+/* --- Touch-friendly mobile nav overlay --- */
+@media (max-width: 1023px) {
+    .mobile-nav-overlay a {
+        min-height: 48px;
+        display: flex;
+        align-items: center;
+        padding: 0.5rem 0;
+    }
+
+    .mobile-nav-overlay button {
+        min-height: 48px;
+        min-width: 48px;
+    }
+}
+
+/* --- Smooth anchor offset for sticky navbar --- */
+section[id] {
+    scroll-margin-top: 5rem;
+}
+
+/* --- Print styles --- */
+@media print {
+    #scroll-progress,
+    .glass-nav,
+    #constellation-canvas,
+    .skip-link,
+    .back-to-top,
+    .glow-orb,
+    .bg-grid,
+    .bg-blob,
+    .hero-bg {
+        display: none !important;
+    }
+
+    .glass {
+        background: #ffffff;
+        border: 1px solid #e2e8f0;
+        box-shadow: none;
+        backdrop-filter: none;
+    }
+
+    body {
+        color: #000000;
+        background: #ffffff;
+    }
+}
